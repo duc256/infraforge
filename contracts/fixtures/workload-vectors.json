@@ -1,0 +1,65 @@
+{
+  "algorithm": "mix32-counter-v1",
+  "cases": [
+    {
+      "seed": 42,
+      "user_index": 0,
+      "product_count": 10000,
+      "product_ids": [
+        697,
+        834,
+        3926,
+        370,
+        5324,
+        8999,
+        97,
+        3220
+      ]
+    },
+    {
+      "seed": 42,
+      "user_index": 1,
+      "product_count": 10000,
+      "product_ids": [
+        8418,
+        7804,
+        9823,
+        8864,
+        3379,
+        1757,
+        9024,
+        5836
+      ]
+    },
+    {
+      "seed": 0,
+      "user_index": 0,
+      "product_count": 10000,
+      "product_ids": [
+        6253,
+        6591,
+        1610,
+        5069,
+        5015,
+        3907,
+        7132,
+        1023
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "user_index": 9999,
+      "product_count": 10000,
+      "product_ids": [
+        574,
+        9511,
+        323,
+        5749,
+        7655,
+        1695,
+        8564,
+        6461
+      ]
+    }
+  ]
+}

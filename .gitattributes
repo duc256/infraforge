@@ -1,0 +1,9 @@
+# One line ending everywhere, so checkouts, packages and checksums agree on every
+# platform. Windows CMD scripts are the exception.
+* text=auto eol=lf
+*.cmd text eol=crlf
+
+# Contract files are shared byte-for-byte with other tools: never convert line endings.
+/contracts/*.json -text
+/contracts/*.md -text
+/contracts/fixtures/** -text

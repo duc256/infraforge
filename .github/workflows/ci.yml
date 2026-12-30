@@ -1,0 +1,127 @@
+# Checks and candidate archives. Nothing here publishes a release: the archives
+# are only attached to the workflow run.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Use exactly the Go version in go.mod; never fetch another one silently.
+  GOTOOLCHAIN: local
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          echo "$unformatted"
+          test -z "$unformatted"
+      - name: Dependencies
+        run: |
+          go mod verify
+          go mod tidy -diff
+      - name: Vet for Linux and Windows
+        run: |
+          go vet ./...
+          GOOS=windows go vet ./...
+      - name: Shared contract files
+        run: go test -count=1 -v ./contracts
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build
+        run: go build ./...
+      - name: Unit tests
+        run: go test -count=1 ./...
+      - name: Unit tests with the race detector
+        run: CGO_ENABLED=1 go test -count=1 -race ./...
+
+  package:
+    needs: [verify, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build the Windows, Linux and source archives
+        run: go run ./tools/package -out dist
+      - name: Check the archives
+        run: |
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          tar -xzf infraforge-*-linux-amd64.tar.gz
+          cd infraforge-*-linux-amd64
+          sha256sum --check SHA256SUMS.txt
+          ./infraforge version
+          ./infraforge validate examples/smoke.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-archives
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  # One small real experiment, only when started by hand.
+  docker:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Real Docker run
+        env:
+          INFRAFORGE_DOCKER_TESTS: "1"
+        run: |
+          docker pull postgres:18-alpine
+          go test -count=1 -v -run '^TestSmokeRun$' ./test/smoke

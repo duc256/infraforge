@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "result_id": "synthetic-example-only",
+  "result_type": "measured",
+  "experiment": {
+    "schema_version": "1.0",
+    "name": "catalog-smoke",
+    "architecture": {
+      "load_balancer": {
+        "strategy": "round_robin"
+      },
+      "application": {
+        "type": "catalog-api-v1",
+        "replicas": 1,
+        "cpu_millicores": 1000,
+        "memory_mib": 512,
+        "db_pool_size": 10
+      },
+      "database": {
+        "type": "postgresql",
+        "cpu_millicores": 2000,
+        "memory_mib": 2048,
+        "max_connections": 100
+      },
+      "cache": {
+        "enabled": false
+      }
+    },
+    "dataset": {
+      "product_count": 10000,
+      "seed": 42
+    },
+    "workload": {
+      "type": "closed",
+      "virtual_users": 4,
+      "think_time_ms": 100,
+      "request_timeout_ms": 2000,
+      "warmup_seconds": 1,
+      "duration_seconds": 5,
+      "access_pattern": "uniform",
+      "seed": 42
+    },
+    "success_criteria": {
+      "min_throughput_rps": 0,
+      "max_p95_latency_ms": 250,
+      "max_error_rate_percent": 1
+    }
+  },
+  "status": "completed",
+  "observation_seconds": 5,
+  "counts": {
+    "attempted": 20,
+    "successful": 19,
+    "failed": 1,
+    "timeouts": 1,
+    "window_successful_completions": 19
+  },
+  "metrics": {
+    "successful_throughput_rps": 3.8,
+    "p50_latency_ms": 10,
+    "p95_latency_ms": 40,
+    "p99_latency_ms": 40,
+    "error_rate_percent": 5
+  },
+  "provenance": {
+    "engine_version": "fixture",
+    "reference_version": "catalog-api-v1",
+    "metric_policy": "window-cohort-v1",
+    "synthetic_fixture": true,
+    "environment": {
+      "note": "Invented contract test data; not a benchmark"
+    },
+    "model_profile": null
+  },
+  "evaluation": "fail",
+  "cleanup_status": "succeeded",
+  "warnings": [
+    "SYNTHETIC FIXTURE ONLY"
+  ],
+  "components": {}
+}

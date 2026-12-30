@@ -1,0 +1,11 @@
+# Allowlist: only what the reference services need enters the build context.
+*
+!go.mod
+!go.sum
+!cmd/catalog-api
+!cmd/load-balancer
+!internal/hostinfo
+!internal/httpx
+!internal/reference
+!internal/telemetry
+**/*_test.go

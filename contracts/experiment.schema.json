@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shared baseline experiment v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "architecture",
+    "dataset",
+    "workload",
+    "success_criteria"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "load_balancer",
+        "application",
+        "database",
+        "cache"
+      ],
+      "properties": {
+        "load_balancer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strategy"
+          ],
+          "properties": {
+            "strategy": {
+              "const": "round_robin"
+            }
+          }
+        },
+        "application": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "replicas",
+            "cpu_millicores",
+            "memory_mib",
+            "db_pool_size"
+          ],
+          "properties": {
+            "type": {
+              "const": "catalog-api-v1"
+            },
+            "replicas": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "cpu_millicores": {
+              "type": "integer",
+              "minimum": 250,
+              "maximum": 4000
+            },
+            "memory_mib": {
+              "type": "integer",
+              "minimum": 128,
+              "maximum": 4096
+            },
+            "db_pool_size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        },
+        "database": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "cpu_millicores",
+            "memory_mib",
+            "max_connections"
+          ],
+          "properties": {
+            "type": {
+              "const": "postgresql"
+            },
+            "cpu_millicores": {
+              "type": "integer",
+              "minimum": 250,
+              "maximum": 4000
+            },
+            "memory_mib": {
+              "type": "integer",
+              "minimum": 256,
+              "maximum": 4096
+            },
+            "max_connections": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 200
+            }
+          }
+        },
+        "cache": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_count",
+        "seed"
+      ],
+      "properties": {
+        "product_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "virtual_users",
+        "think_time_ms",
+        "request_timeout_ms",
+        "warmup_seconds",
+        "duration_seconds",
+        "access_pattern",
+        "seed"
+      ],
+      "properties": {
+        "type": {
+          "const": "closed"
+        },
+        "virtual_users": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "think_time_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "request_timeout_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 30000
+        },
+        "warmup_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "access_pattern": {
+          "const": "uniform"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "success_criteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_throughput_rps",
+        "max_p95_latency_ms",
+        "max_error_rate_percent"
+      ],
+      "properties": {
+        "min_throughput_rps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_p95_latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_error_rate_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    }
+  }
+}

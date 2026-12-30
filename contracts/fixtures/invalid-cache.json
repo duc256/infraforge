@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "name": "catalog-baseline",
+  "architecture": {
+    "load_balancer": {
+      "strategy": "round_robin"
+    },
+    "application": {
+      "type": "catalog-api-v1",
+      "replicas": 1,
+      "cpu_millicores": 1000,
+      "memory_mib": 512,
+      "db_pool_size": 10
+    },
+    "database": {
+      "type": "postgresql",
+      "cpu_millicores": 2000,
+      "memory_mib": 2048,
+      "max_connections": 100
+    },
+    "cache": {
+      "enabled": true
+    }
+  },
+  "dataset": {
+    "product_count": 10000,
+    "seed": 42
+  },
+  "workload": {
+    "type": "closed",
+    "virtual_users": 100,
+    "think_time_ms": 100,
+    "request_timeout_ms": 2000,
+    "warmup_seconds": 10,
+    "duration_seconds": 60,
+    "access_pattern": "uniform",
+    "seed": 42
+  },
+  "success_criteria": {
+    "min_throughput_rps": 200,
+    "max_p95_latency_ms": 250,
+    "max_error_rate_percent": 1
+  }
+}

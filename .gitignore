@@ -1,0 +1,17 @@
+# Build output
+/infraforge.exe
+/infraforge
+/bin/
+/dist/
+*.test
+*.test.exe
+*.out
+
+# Generated run artifacts are never committed
+/runs/
+
+# Local secrets and editor state
+.env
+.env.*
+.vscode/
+.idea/
