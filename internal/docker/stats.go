@@ -62,7 +62,8 @@ func (r *Runtime) ContainerStats(ctx context.Context, id string) (monitor.Contai
 	if err := getJSON(ctx, r.engineClient(), target, &raw); err != nil {
 		return monitor.ContainerSample{}, err
 	}
-	if raw.ID != id {
+	// The request names the container. Docker 28 leaves the ID out of the answer.
+	if raw.ID != "" && raw.ID != id {
 		return monitor.ContainerSample{}, errors.New("engine answered for a different container")
 	}
 	// A stopped container reports zeros; that is missing data, not idleness.

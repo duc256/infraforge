@@ -82,6 +82,10 @@ func TestContainerStats(t *testing.T) {
 	if err != nil || s.CPU != 5*time.Millisecond || s.Periods != 9 || s.ThrottledPeriods != 4 || s.Throttled != 7*time.Microsecond || s.Memory != 200 {
 		t.Errorf("%+v, %v", s, err)
 	}
+	// Docker 28 leaves the ID out of one-shot answers.
+	if got, err := fakeEngine(t, strings.Replace(good, `"id":"abc",`, "", 1)).ContainerStats(t.Context(), "abc"); err != nil || got != s {
+		t.Errorf("answer without an ID: %+v, %v", got, err)
+	}
 	for name, body := range map[string]string{
 		"different container": strings.Replace(good, `"abc"`, `"xyz"`, 1),
 		"stopped container":   `{"id":"abc","read":"0001-01-01T00:00:00Z"}`,
